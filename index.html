@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room - Operação Fração</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b0c10;
+            color: #c5c6c7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #1f2833;
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(69, 162, 158, 0.2);
+            border-top: 5px solid #45a29e;
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            color: #66fcf1;
+            margin-bottom: 25px;
+            margin-top: 20px;
+        }
+        .phase-title {
+            color: #ffeb3b;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        .story-box {
+            background-color: #0b0c10;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            border-left: 4px solid #66fcf1;
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #45a29e;
+            border-radius: 6px;
+            background-color: #c5c6c7;
+            color: #0b0c10;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        button.action-btn {
+            background-color: #45a29e;
+            color: #0b0c10;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button.action-btn:hover {
+            background-color: #66fcf1;
+        }
+        
+        /* Estilo do botão de música */
+        #music-btn {
+            background-color: #1f2833;
+            color: #45a29e;
+            border: 1px solid #45a29e;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            transition: all 0.3s;
+        }
+        #music-btn:hover {
+            background-color: #45a29e;
+            color: #0b0c10;
+        }
+
+        #error-msg {
+            color: #ff5722;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+        }
+        .progress {
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #888;
+        }
+        .success-screen {
+            display: none;
+            color: #4caf50;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="game-container">
+    
+    <!-- Botão de Música -->
+    <button id="music-btn" onclick="toggleMusic()">🎵 Ligar Música</button>
+    
+    <!-- Áudio de Fundo (Música de Suspense Livre de Direitos Autorais) -->
+    <audio id="bg-music" loop>
+        <source src="https://freepd.com/music/Sneaky%20Snooper.mp3" type="audio/mpeg">
+    </audio>
+
+    <h1>Operação Fração</h1>
+    
+    <div id="game-content">
+        <div class="phase-title" id="phase-title">Fase 1: O Enigma da Pizza</div>
+        <div class="story-box" id="story-box">
+            <strong>O Cenário:</strong> Sobre a mesa, há uma caixa de pizza deixada pelos cientistas. A pizza foi dividida em 8 pedaços iguais, mas restaram apenas 3 pedaços na caixa.<br><br>
+            <strong>O Desafio:</strong> O painel da porta exige que você informe qual fração representa a parte da pizza que foi <strong>comida</strong> pelos cientistas. (Digite no formato x/y)
+        </div>
+        
+        <input type="text" id="answer-input" placeholder="Digite sua resposta aqui..." autocomplete="off">
+        <br>
+        <button class="action-btn" onclick="checkAnswer()">Desbloquear Cadeado</button>
+        
+        <div id="error-msg">Acesso Negado! Resposta incorreta, tente novamente.</div>
+        <div class="progress" id="progress-text">Fase 1 de 10</div>
+    </div>
+
+    <div class="success-screen" id="success-screen">
+        <h1 style="color: #4caf50;">🔓 Acesso Concedido!</h1>
+        <p style="font-size: 1.2em; line-height: 1.6; color: #c5c6c7;">
+            O sistema de segurança foi desativado e o laboratório está seguro novamente. <br><br>
+            <strong>Parabéns, equipe! Vocês dominaram as frações e salvaram o dia!</strong>
+        </p>
+    </div>
+</div>
+
+<script>
+    // Sistema de Música
+    let isMusicPlaying = false;
+    const bgMusic = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
+
+    // Diminui um pouco o volume para não atrapalhar a leitura
+    bgMusic.volume = 0.4; 
+
+    function toggleMusic() {
+        if (isMusicPlaying) {
+            bgMusic.pause();
+            musicBtn.innerHTML = "🎵 Ligar Música";
+            isMusicPlaying = false;
+        } else {
+            bgMusic.play();
+            musicBtn.innerHTML = "🔇 Desligar Música";
+            isMusicPlaying = true;
+        }
+    }
+
+    // Sistema do Jogo
+    const phases = [
+        {
+            title: "Fase 1: O Enigma da Pizza do Laboratório",
+            story: "<strong>O Cenário:</strong> Sobre a mesa, há uma caixa de pizza deixada pelos cientistas. A pizza foi dividida em 8 pedaços iguais, mas restaram apenas 3 pedaços na caixa.<br><br><strong>O Desafio:</strong> O painel da porta exige que você informe qual fração representa a parte da pizza que foi <strong>comida</strong> pelos cientistas. (Digite no formato x/y)",
+            answer: ["5/8"]
+        },
+        {
+            title: "Fase 2: O Cofre dos Frascos Químicos",
+            story: "<strong>O Cenário:</strong> Você encontra um armário trancado com 40 frascos de reagentes. Uma nota diz: 'Apenas 2/5 destes frascos contêm o antídoto vermelho.'<br><br><strong>O Desafio:</strong> Quantos frascos exatos contêm o antídoto vermelho para que você possa digitar o número no cadeado?",
+            answer: ["16"]
+        },
+        {
+            title: "Fase 3: O Espelho das Frações Equivalentes",
+            story: "<strong>O Cenário:</strong> Um espelho digital reflete a fração <strong>3/4</strong>. Para estabilizar a energia, você deve inserir uma fração equivalente, mas o painel só aceita o denominador <strong>20</strong>.<br><br><strong>O Desafio:</strong> Qual deve ser o número digitado no <strong>numerador</strong>?",
+            answer: ["15"]
+        },
+        {
+            title: "Fase 4: A Balança de Precisão",
+            story: "<strong>O Cenário:</strong> Você tem dois cilindros de energia. O Cilindro Alfa tem <strong>3/5</strong> de carga. O Cilindro Ômega tem <strong>4/7</strong> de carga. O sistema pedirá que você insira o cilindro com a <strong>maior</strong> quantidade de energia no reator.<br><br><strong>O Desafio:</strong> Digite o nome do cilindro correto.",
+            answer: ["alfa", "cilindro alfa"]
+        },
+        {
+            title: "Fase 5: O Código Simplificado",
+            story: "<strong>O Cenário:</strong> O monitor exibe um erro de sobrecarga na rede com o número <strong>24/36</strong>. O sistema exige que você digite a fração na sua forma mais simples (irredutível) para limpar o erro.<br><br><strong>O Desafio:</strong> A senha é composta pelo numerador seguido do denominador da fração simplificada. (Ex: se for 1/2, digite 12).",
+            answer: ["23"]
+        },
+        {
+            title: "Fase 6: A Mistura Perfeita",
+            story: "<strong>O Cenário:</strong> Você precisa criar a solução de resfriamento. Despeje <strong>3/10</strong> de litro do Líquido A e <strong>4/10</strong> de litro do Líquido B no tanque principal.<br><br><strong>O Desafio:</strong> Qual é a fração total de líquido no tanque agora? (Digite no formato x/y)",
+            answer: ["7/10"]
+        },
+        {
+            title: "Fase 7: O Vazamento do Tubo de Ensaio",
+            story: "<strong>O Cenário:</strong> Um tubo de ensaio gigante continha <strong>7/8</strong> de litro de um ácido essencial. Houve um micro vazamento e <strong>1/4</strong> de litro foi perdido antes de você fechar a válvula.<br><br><strong>O Desafio:</strong> Qual fração do ácido restou no tubo? (Digite no formato x/y)",
+            answer: ["5/8"]
+        },
+        {
+            title: "Fase 8: A Fórmula Híbrida",
+            story: "<strong>O Cenário:</strong> Para reativar o computador central, você deve combinar duas fontes de energia autônomas: <strong>1/3</strong> da Bateria Solar e <strong>1/2</strong> da Bateria Eólica.<br><br><strong>O Desafio:</strong> Qual é a fração que representa a energia total combinada das duas baterias? (Digite no formato x/y)",
+            answer: ["5/6"]
+        },
+        {
+            title: "Fase 9: O Gerador Misto",
+            story: "<strong>O Cenário:</strong> O medidor mostra que o gerador precisa de <strong>2 inteiros e 1/4</strong> de gigawatts para dar a partida. Porém, o teclado numérico do gerador só aceita a entrada no formato de <strong>fração imprópria</strong>.<br><br><strong>O Desafio:</strong> Como você digita essa quantidade no teclado? (Digite no formato x/y)",
+            answer: ["9/4"]
+        },
+        {
+            title: "Fase 10: O Desafio Final - A Fuga",
+            story: "<strong>O Cenário:</strong> A porta principal tem o último cadeado digital. A charada diz: 'O Dr. Fração gastou 1/3 do orçamento do laboratório em novos computadores e 1/4 do orçamento em cadeiras. A fração correspondente ao que <strong>SOBROU</strong> do orçamento é a senha da porta.'<br><br><strong>O Desafio:</strong> Que fração do orçamento restou? (Digite no formato x/y)",
+            answer: ["5/12"]
+        }
+    ];
+
+    let currentPhase = 0;
+
+    function loadPhase() {
+        document.getElementById('phase-title').innerHTML = phases[currentPhase].title;
+        document.getElementById('story-box').innerHTML = phases[currentPhase].story;
+        document.getElementById('progress-text').innerHTML = `Fase ${currentPhase + 1} de 10`;
+        document.getElementById('answer-input').value = '';
+        document.getElementById('error-msg').style.display = 'none';
+        document.getElementById('answer-input').focus();
+    }
+
+    function checkAnswer() {
+        let input = document.getElementById('answer-input').value.trim().toLowerCase();
+        let correctAnswers = phases[currentPhase].answer;
+        
+        if (correctAnswers.includes(input)) {
+            currentPhase++;
+            if (currentPhase < phases.length) {
+                loadPhase();
+            } else {
+                document.getElementById('game-content').style.display = 'none';
+                document.getElementById('success-screen').style.display = 'block';
+                // Muda a música para uma vitória se quiser, ou apenas deixa tocando
+            }
+        } else {
+            document.getElementById('error-msg').style.display = 'block';
+        }
+    }
+
+    document.getElementById("answer-input").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            checkAnswer();
+        }
+    });
+
+    // Iniciar o jogo
+    loadPhase();
+</script>
+
+</body>
+</html>
